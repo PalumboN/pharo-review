@@ -60,6 +60,8 @@ review checkComplete.  "no change outside the tree, no empty part"
 
 ## 3. Open the tool
 
+Before opening, always set the review's description to the draft PR description (`review description: '...'`), written in the PR style of the coding skill, so the user reviews the PR text with the code. Do it for every review that will become a PR, including small ones opened on request.
+
 `review open` (refused while a change is unfiled or a part is empty). Tell the user it is open, in one line. Don't describe how the tree is split: they see it in the tool. Keep the review in a global (`Smalltalk at: #MyReview put: review`) so later scripts can change and reopen it.
 
 The user goes through the tree on their own: a Reviewed mark and a note on any item, parts and changes alike. If they ask to reshape the tree (merge, split, rename, move changes), change it with the API and reopen it.
