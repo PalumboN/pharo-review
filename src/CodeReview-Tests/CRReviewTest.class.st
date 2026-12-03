@@ -14,11 +14,31 @@ Class {
 	#package : 'CodeReview-Tests'
 }
 
+{ #category : 'helpers' }
+CRReviewTest >> groupBody [
+	"Lines worth moving: a method body of several statements"
+
+	^ '	| repo group |
+	repo := self newRepository.
+	group := MCRepositoryGroup default.
+	(group includes: repo) ifFalse: [ self notifyCreated ].
+	group addRepository: repo.
+	^ repo'
+]
+
 { #category : 'tests - accessors' }
 CRReviewTest >> method: aString [
 
 	^ (CRChange kind: #added from: nil to: aString)
 		  packageName: 'P' className: 'A' selector: #x;
+		  yourself
+]
+
+{ #category : 'helpers' }
+CRReviewTest >> method: aSelector kind: aSymbol from: anOldString to: aNewString [
+
+	^ (CRChange kind: aSymbol from: anOldString to: aNewString)
+		  packageName: 'P' className: 'A' selector: aSelector;
 		  yourself
 ]
 
@@ -117,6 +137,45 @@ CRReviewTest >> testACompleteReviewChecks [
 	(review part: 'Code' summary: '') addAll: review changes.
 
 	self shouldnt: [ review checkComplete ] raise: Error
+]
+
+{ #category : 'tests' }
+CRReviewTest >> testALinkedMoveIsNoLongerACandidate [
+
+	| removed moved |
+	removed := self method: #create kind: #removed from: 'create
+' , self groupBody to: nil.
+	moved := self method: #make kind: #added from: nil to: 'make
+' , self groupBody.
+	moved movedFrom: removed.
+
+	self assert: (CRReview title: 'pr' changes: { removed. moved }) moveCandidates isEmpty
+]
+
+{ #category : 'tests' }
+CRReviewTest >> testAMethodExtractedFromAChangedOneIsAMoveCandidate [
+
+	| old extracted moves |
+	old := self method: #create kind: #changed from: 'create
+' , self groupBody to: 'create
+	^ self added: [ self newRepository ]'.
+	extracted := self method: #added: kind: #added from: nil to: 'added: aBlock
+' , self groupBody.
+	moves := (CRReview title: 'pr' changes: { old. extracted }) moveCandidates.
+
+	self assert: moves asArray equals: { extracted -> old }
+]
+
+{ #category : 'tests' }
+CRReviewTest >> testAMethodMovedFromARemovedOneIsAMoveCandidate [
+
+	| removed moved |
+	removed := self method: #create kind: #removed from: 'create
+' , self groupBody to: nil.
+	moved := self method: #make kind: #added from: nil to: 'make
+' , self groupBody.
+
+	self assert: (CRReview title: 'pr' changes: { removed. moved }) moveCandidates asArray equals: { moved -> removed }
 ]
 
 { #category : 'tests' }
@@ -328,6 +387,20 @@ CRReviewTest >> testMarkingTheLastChildMarksTheParents [
 	self
 		assert: sub isReviewed;
 		assert: part isReviewed
+]
+
+{ #category : 'tests' }
+CRReviewTest >> testNewCodeIsNoMoveCandidate [
+
+	| removed fresh |
+	removed := self method: #create kind: #removed from: 'create
+' , self groupBody to: nil.
+	fresh := self method: #fresh kind: #added from: nil to: 'fresh
+	| total |
+	total := self items inject: 0 into: [ :sum :each | sum + each size ].
+	^ total printString'.
+
+	self assert: (CRReview title: 'pr' changes: { removed. fresh }) moveCandidates isEmpty
 ]
 
 { #category : 'tests - vocabulary' }

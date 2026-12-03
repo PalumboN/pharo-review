@@ -63,6 +63,9 @@ objects name: 'Add the resolution objects'.
 (review changeNamed: 'MetacelloVersionSpec>>loadableSpecsFor:')
 	movedFrom: (review changeNamed: 'MetacelloRecordTarget>>listLoadableSpecsFrom:').
 
+"Added methods whose code is mostly in the old code of a removed or changed method, not linked yet: added -> likeliest origin. Extractions from a changed method show up too"
+review moveCandidates.
+
 "After the branch changed: keep the tree, notes, moves, and the marks of unchanged code"
 newReview := CRReview repository: 'pharo' from: '6e5455cd' to: 'HEAD'.
 newReview reuse: review.   "answers what it could not place"

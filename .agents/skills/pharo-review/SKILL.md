@@ -53,7 +53,7 @@ review checkComplete.  "no change outside the tree, no empty part"
 
 - `review changes` is the review's own collection: copy it before removing from it (`OrderedCollection withAll: review changes`).
 - Rename a part with `part name: '...'`; never call `setName:summary:` (it is the initializer and empties the part).
-- **Link moved code.** When code was moved or extracted (a removed method whose code reappears in an added one, a method split into several), link them: `(review changeNamed: 'New>>sel') movedFrom: (review changeNamed: 'Old>>sel')`. The tool then compares the new code with where it came from. Look for moves by comparing removed and changed methods with added ones; the reviewer should never have to ask "was this moved somewhere?".
+- **Link moved code.** When code was moved or extracted (a removed method whose code reappears in an added one, a method split into several), link them: `(review changeNamed: 'New>>sel') movedFrom: (review changeNamed: 'Old>>sel')`. The tool then compares the new code with where it came from. Before opening, go through `review moveCandidates`: added methods whose code is mostly in the old code of a removed or changed method (an extraction leaves its origin changed, not removed). Link each, or say in a `why:` why it is not a move. The reviewer should never have to ask "was this moved somewhere?".
 
 ## 3. Open the tool
 

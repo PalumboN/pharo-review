@@ -32,6 +32,13 @@ CRReview class >> commit: aCommitish in: anIceRepository [
 	^ anIceRepository lookupCommit: aCommitish
 ]
 
+{ #category : 'moves' }
+CRReview class >> movedShare [
+	"The share of an added method's lines found in old code that makes it a move candidate"
+
+	^ 0.6
+]
+
 { #category : 'instance creation' }
 CRReview class >> repository: aRepositoryName from: aCommitish to: anotherCommitish [
 	"The changes from aCommitish to anotherCommitish (a commit id, or 'HEAD') in the Iceberg repository named aRepositoryName"
@@ -226,6 +233,33 @@ CRReview >> markdown [
 								  lf ] ] ]
 ]
 
+{ #category : 'moves' }
+CRReview >> movableLinesOf: aSource [
+	"The lines of aSource that say something, trimmed: no blank or tiny lines, no comment lines"
+
+	^ aSource lines
+		  collect: [ :each | each trimBoth ]
+		  thenSelect: [ :each | each size >= 4 and: [ (each first = $" and: [ each last = $" ]) not ] ]
+]
+
+{ #category : 'moves' }
+CRReview >> moveCandidates [
+	"Added methods not linked to where they came from, whose code is mostly in the old code of a removed or changed method, each with its likeliest origin (added -> origin). Link each with CRChange>>movedFrom:, or know why not, before opening"
+
+	| origins |
+	origins := changes select: [ :each | each isMethod and: [ each kind ~= #added ] ].
+	origins ifEmpty: [ ^ #(  ) ].
+	^ (changes select: [ :each | each isMethod and: [ each kind = #added and: [ each isMoved not ] ] ])
+		  inject: OrderedCollection new
+		  into: [ :found :each |
+			  | lines best |
+			  lines := self movableLinesOf: each newSource.
+			  lines size >= 3 ifTrue: [
+				  best := origins detectMax: [ :origin | self shareOf: lines in: origin oldSource ].
+				  (self shareOf: lines in: best oldSource) >= self class movedShare ifTrue: [ found add: each -> best ] ].
+			  found ]
+]
+
 { #category : 'accessing' }
 CRReview >> part: aName summary: aString [
 	"Answer a new part of the pull request, at the top of the tree"
@@ -303,6 +337,15 @@ CRReview >> setTitle: aString changes: aCollection [
 
 	root := CRPart name: aString summary: ''.
 	changes := (aCollection asSortedCollection: [ :a :b | a sortsBefore: b ]) asOrderedCollection
+]
+
+{ #category : 'moves' }
+CRReview >> shareOf: someLines in: aSource [
+	"How much of someLines aSource holds, from 0 to 1"
+
+	| lines |
+	lines := (self movableLinesOf: aSource) asSet.
+	^ (someLines count: [ :each | lines includes: each ]) / someLines size
 ]
 
 { #category : 'accessing' }
