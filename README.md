@@ -83,7 +83,7 @@ review markdown.
 
 A `CRChange` answers `kind` (`#added`, `#removed`, `#changed`), `packageName`, `className` (`'Foo class'` for the class side), `selector` (nil for a class definition), `protocol` (nil unless a method), `path` (for a file), `oldSource`, `newSource`, `lineCount`, and `isMethod` / `isFile`.
 
-Iceberg details methods and class definitions only for the packages loaded in the image; any other changed file (a package not loaded, or a file that is not code) is one file change.
+Iceberg details methods and class definitions only for the packages loaded in the image; any other changed file (a package not loaded, or a file that is not code) is one file change. The files of a package Iceberg details are not repeated as file changes, in Tonel or FileTree (one file per method, and its metadata).
 
 For tests, give the changes by hand: `CRReview title: 'pr' changes: { ... }`.
 

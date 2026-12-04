@@ -27,3 +27,36 @@ CRIcebergReaderTest >> testAFileReportedIsCovered [
 
 	self assert: (CRIcebergReader new isCovered: (Path from: '.project') by: (Set with: '.project'))
 ]
+
+{ #category : 'tests' }
+CRIcebergReaderTest >> testAFileTreeFileOfAnotherPackageIsNotCovered [
+
+	self deny: (CRIcebergReader new
+			 isCovered: (Path from: 'repository/Zinc-HTTP.package/ZnClient.class/instance/get..st')
+			 by: (Set with: 'BaselineOfZinc'))
+]
+
+{ #category : 'tests' }
+CRIcebergReaderTest >> testAFileTreeMetadataFileOfAPackageReportedIsCovered [
+	"FileTree's metadata in a package folder says nothing Iceberg's report of the package does not"
+
+	self assert: (CRIcebergReader new
+			 isCovered: (Path from: 'repository/BaselineOfZinc.package/monticello.meta/version')
+			 by: (Set with: 'BaselineOfZinc'))
+]
+
+{ #category : 'tests' }
+CRIcebergReaderTest >> testAFileTreeMethodOfAPackageReportedIsCovered [
+	"FileTree writes one file per method, deep in the package's folder: Iceberg reports the method itself"
+
+	self assert: (CRIcebergReader new
+			 isCovered: (Path from: 'repository/BaselineOfZinc.package/BaselineOfZinc.class/instance/baseline..st')
+			 by: (Set with: 'BaselineOfZinc'))
+]
+
+{ #category : 'tests' }
+CRIcebergReaderTest >> testTheFileTreeFileOfTheRepositoryIsNotCovered [
+	"The .filetree file belongs to no package: it stays a file change"
+
+	self deny: (CRIcebergReader new isCovered: (Path from: 'repository/.filetree') by: (Set with: 'BaselineOfZinc'))
+]

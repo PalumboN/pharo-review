@@ -133,10 +133,14 @@ CRIcebergReader >> fileChangeAt: aPath from: aCommit to: anotherCommit [
 
 { #category : 'reading' }
 CRIcebergReader >> isCovered: aPath by: aSet [
-	"Whether Iceberg's diff already reported the file at aPath: a file it reports, or a file in a package it reports"
+	"Whether Iceberg's diff already reported the file at aPath: a file it reports, or a file in a package it reports. Tonel keeps a package's files in a folder named after it. FileTree keeps them, methods and metadata, anywhere under a folder named after it with '.package' added"
 
 	(aSet includes: aPath pathString) ifTrue: [ ^ true ].
-	^ aPath size >= 2 and: [ aSet includes: (aPath at: aPath size - 1) ]
+	(aPath size >= 2 and: [ aSet includes: (aPath at: aPath size - 1) ]) ifTrue: [ ^ true ].
+	^ (1 to: aPath size - 1) anySatisfy: [ :index |
+		  | folder |
+		  folder := aPath at: index.
+		  (folder endsWith: '.package') and: [ aSet includes: (folder allButLast: '.package' size) ] ]
 ]
 
 { #category : 'reading' }
